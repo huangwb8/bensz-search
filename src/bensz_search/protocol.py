@@ -21,6 +21,7 @@ from .protocol_models import (
 )
 from .protocol_results import normalize_results
 from .query_contracts import contract, map_options
+from .retrieval import media_capabilities
 
 
 class ProtocolFailure(Exception):
@@ -62,7 +63,12 @@ def snapshot_revision(router, allowed, limits):
     }
     # Include the router generation: credential/address rotation invalidates old plans
     # without hashing secrets or leaking other tenants' configurations.
-    body = {"registry": public, "limits": limits.public(), "generation": router.generation}
+    body = {
+        "registry": public,
+        "limits": limits.public(),
+        "modules": media_capabilities(),
+        "generation": router.generation,
+    }
     return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
 
 
@@ -113,6 +119,10 @@ def capabilities(router, allowed, limits=None):
         "cache_ttl_seconds": 30,
         "limits": limits.public(),
         "tools": tools,
+        # Retrieval modules are advertised separately from search providers;
+        # an instance can expose URL/document capabilities even when no paid
+        # search provider is configured.
+        "modules": media_capabilities(),
     }
 
 

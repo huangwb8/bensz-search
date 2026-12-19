@@ -8,7 +8,7 @@ import time
 import httpx
 from pydantic import ValidationError
 
-from .protocol_models import ProtocolSearch
+from .protocol_models import FetchRequest, NavigateRequest, ProtocolSearch
 
 
 class SearchClient:
@@ -74,6 +74,38 @@ class SearchClient:
             "cost_basis": "legacy response may not report estimated cost",
         }
 
+    async def retrieval_capabilities(self):
+        response = await self._http.get("bensz-search/v2/capabilities")
+        response.raise_for_status()
+        return response.json()
+
+    async def create_context(self, *, ttl_seconds=None):
+        payload = {"ttl_seconds": ttl_seconds} if ttl_seconds is not None else {}
+        response = await self._http.post("bensz-search/v2/contexts", json=payload)
+        response.raise_for_status()
+        return response.json()
+
+    async def delete_context(self, context_id):
+        response = await self._http.delete(f"bensz-search/v2/contexts/{context_id}")
+        response.raise_for_status()
+        return response.json()
+
+    async def fetch(self, request):
+        data = FetchRequest.model_validate(request).model_dump(mode="json")
+        response = await self._http.post("bensz-search/v2/fetch", json=data)
+        result = response.json()
+        if response.is_error and result.get("status") != "failed":
+            response.raise_for_status()
+        return result
+
+    async def navigate(self, request):
+        data = NavigateRequest.model_validate(request).model_dump(mode="json")
+        response = await self._http.post("bensz-search/v2/navigate", json=data)
+        result = response.json()
+        if response.is_error and result.get("status") != "failed":
+            response.raise_for_status()
+        return result
+
 
 def tool_error(code, message):
     return {"status": "failed", "error": {"code": code, "message": message}}
@@ -113,6 +145,20 @@ class ToolSession:
                     self.delivered_revision = snapshot["registry_revision"]
                     return snapshot
                 if name != "bensz_search":
+                    if name == "bensz_search_retrieval_capabilities":
+                        return await self.client.retrieval_capabilities()
+                    if name == "web_open":
+                        return await self.client.navigate({**arguments, "action": "open"})
+                    if name == "web_find":
+                        return await self.client.navigate({**arguments, "action": "find"})
+                    if name == "web_read":
+                        return await self.client.navigate({**arguments, "action": "read"})
+                    if name == "web_links":
+                        return await self.client.navigate({**arguments, "action": "links"})
+                    if name == "web_follow":
+                        return await self.client.navigate({**arguments, "action": "follow"})
+                    if name == "web_screenshot":
+                        return await self.client.navigate({**arguments, "action": "screenshot"})
                     return tool_error("unknown_tool", "Unknown logical tool")
                 if self.corrections > self.max_corrections:
                     return tool_error("limit_reached", "Invalid plan correction limit reached")

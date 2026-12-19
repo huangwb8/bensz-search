@@ -24,6 +24,7 @@ from .integration import install
 from .models import SearchRequest, StrictModel
 from .openai_search import DEFAULT_MODEL, provider_call
 from .registry import Registry
+from .retrieval import SSRFPolicy, media_capabilities
 from .router import SearchFailed, failure_category
 from .searxng import DEFAULT_ENGINES, INTENT_ENGINE_GROUPS
 from .settings import SettingsInput
@@ -360,7 +361,11 @@ async def managed_api_auth(request: Request, api_key: str | None):
         or (path == "/bensz-search/v1/search" and request.method == "POST")
         or (path.rstrip("/") == "/bensz-search/mcp" and request.method in {"POST", "GET", "DELETE"})
     )
-    if not is_protocol and (not is_search or request.method != "POST"):
+    # v2 retrieval is part of the protocol scope.  Keep contexts and resource
+    # navigation available to application keys while excluding all console and
+    # native LiteLLM administration paths.
+    is_retrieval = path.startswith("/bensz-search/v2/") and request.method in {"GET", "POST", "DELETE"}
+    if not is_protocol and not is_retrieval and (not is_search or request.method != "POST"):
         raise HTTPException(403, "Managed access keys are only valid for search requests")
     required_scope = "search" if is_search or path == "/search/tools" else "protocol"
     try:
@@ -400,6 +405,23 @@ def system_settings(session=Depends(administrator), runtime=Depends(get_runtime)
             "secure_cookies": os.getenv("BENSZ_SEARCH_COOKIE_SECURE", "false").lower() == "true",
             "public_registration": False,
         },
+    }
+
+
+@router.get("/retrieval")
+def retrieval_settings(session=Depends(administrator)):
+    """Expose retrieval module state without exposing provider credentials."""
+    policy = SSRFPolicy()
+    return {
+        "modules": media_capabilities(),
+        "limits": {
+            "max_bytes": policy.max_bytes,
+            "max_redirects": policy.max_redirects,
+            "timeout_seconds": policy.timeout,
+            "max_contexts": int(os.getenv("BENSZ_SEARCH_MAX_CONTEXTS", "1000")),
+            "context_ttl_seconds": int(os.getenv("BENSZ_SEARCH_CONTEXT_TTL", "1800")),
+        },
+        "security": {"private_network_default": "blocked", "allow_private_urls": policy.allow_private},
     }
 
 

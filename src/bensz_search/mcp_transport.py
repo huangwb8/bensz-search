@@ -17,7 +17,9 @@ from pydantic import ValidationError
 
 from .protocol import ProtocolFailure, capabilities
 from .protocol_http import execute_for_user, permission_snapshot
-from .protocol_models import ProtocolSearch
+from .protocol_models import NavigateRequest, ProtocolSearch
+from .retrieval import RetrievalFailure, RetrievalService, retrieval_error_response
+from .retrieval_http import owner as retrieval_owner
 from .tools import INTERACTION_RULES, logical_tools
 
 mcp_request = ContextVar("bensz_mcp_request", default=None)
@@ -46,6 +48,24 @@ def create_manager():
                     request, user, ProtocolSearch.model_validate(params.arguments or {})
                 )
                 data = result.model_dump(mode="json")
+            elif params.name in {"web_open", "web_find", "web_read", "web_links", "web_follow", "web_screenshot"}:
+                args = dict(params.arguments or {})
+                action = {
+                    "web_open": "open",
+                    "web_find": "find",
+                    "web_read": "read",
+                    "web_links": "links",
+                    "web_follow": "follow",
+                    "web_screenshot": "screenshot",
+                }[params.name]
+                service = getattr(request.app.state, "retrieval_service", None)
+                if service is None:
+                    service = RetrievalService()
+                    request.app.state.retrieval_service = service
+                result = await service.navigate(
+                    NavigateRequest.model_validate({**args, "action": action}), owner=retrieval_owner(user)
+                )
+                data = result.model_dump(mode="json")
             else:
                 raise ProtocolFailure("unknown_tool", "Unknown logical tool")
         except ValidationError as error:
@@ -55,6 +75,8 @@ def create_manager():
             )
         except ProtocolFailure as error:
             data = error.envelope().model_dump()
+        except RetrievalFailure as error:
+            data = retrieval_error_response(error).model_dump(mode="json")
         except (HTTPException, ProxyException):
             data = (
                 ProtocolFailure("permission_denied", "Search authorization rejected", status_code=403)

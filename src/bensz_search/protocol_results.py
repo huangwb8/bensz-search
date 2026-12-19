@@ -74,6 +74,18 @@ def normalize_results(buckets, calls, registry, mode, count, snippet_limit):
         sources = sources[:30]
         identity = item["canonical_identity"]
         result_id = hashlib.sha256(identity.encode()).hexdigest()[:24]
+        resource_id = "res_" + hashlib.sha256(identity.encode()).hexdigest()[:24]
+        # Keep v1 responses deterministic across HTTP and MCP transports.  A
+        # search provider's result timestamp is not a fetch timestamp; the
+        # latter is supplied by v2 /fetch resources.
+        retrieved_at = "search_result"
+        content_hash = "sha256:" + hashlib.sha256((row.title + "\n" + (row.snippet or "")).encode()).hexdigest()
+        for source in sources:
+            source.resource_id = resource_id
+            source.evidence_id = "ev_" + hashlib.sha256(f"{resource_id}:{row.snippet}".encode()).hexdigest()[:24]
+            source.canonical_url = row.url
+            source.retrieved_at = retrieved_at
+            source.content_hash = content_hash
         if len({s.date for s in sources if s.date}) > 1:
             warnings.append(
                 {
@@ -96,6 +108,26 @@ def normalize_results(buckets, calls, registry, mode, count, snippet_limit):
                 sources=sources,
                 fusion_score=item["score"],
                 truncated=len(snippet) > snippet_limit or len(row.title) > 500,
+                resource_id=resource_id,
+                evidence=(
+                    [
+                        {
+                            "evidence_id": "ev_" + hashlib.sha256(f"{resource_id}:{snippet}".encode()).hexdigest()[:24],
+                            "source_id": "src_" + hashlib.sha256(row.url.encode()).hexdigest()[:24],
+                            "resource_id": resource_id,
+                            "url": row.url,
+                            "canonical_url": row.url,
+                            "title": row.title[:500],
+                            "content_type": row.snippet_kind or "search_summary",
+                            "quote": snippet[:snippet_limit],
+                            "retrieved_at": retrieved_at,
+                            "content_hash": content_hash,
+                            "warnings": ["search_result_is_not_original_page_content"],
+                        }
+                    ]
+                    if snippet
+                    else []
+                ),
             )
         )
     return enriched, warnings

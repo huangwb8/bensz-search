@@ -31,6 +31,7 @@ from .protocol import ProtocolFailure
 from .protocol_http import load_team, permission_snapshot
 from .protocol_http import router as protocol_router
 from .registry import Registry
+from .retrieval_http import router as retrieval_router
 from .searxng import DEFAULT_ENGINES
 
 
@@ -165,6 +166,7 @@ assets = Assets(static_path)
 app.mount("/admin/assets", assets, name="admin-assets")
 app.include_router(admin_router)
 app.include_router(protocol_router)
+app.include_router(retrieval_router)
 app.mount("/bensz-search/mcp", MCPTransport(), name="bensz-search-mcp")
 # Upstream's generic MCP route can capture the slashless facade. Give both
 # facade forms priority and let our transport enforce the same key scopes.

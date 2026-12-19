@@ -1,6 +1,6 @@
 """Public v1 data contract; no transport or model vendor fields."""
 
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, field_validator, model_validator
 
@@ -154,6 +154,7 @@ class CapabilitySnapshot(StrictModel):
     cache_ttl_seconds: int
     limits: CapabilityLimits
     tools: list[ToolCapability]
+    modules: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class Source(StrictModel):
@@ -169,6 +170,11 @@ class Source(StrictModel):
     upstream_tool_id: str | None = Field(default=None, max_length=64)
     upstream_call_id: str | None = Field(default=None, max_length=64)
     upstream_rank: int | None = Field(default=None, ge=1)
+    resource_id: str | None = None
+    evidence_id: str | None = None
+    canonical_url: str | None = None
+    retrieved_at: str | None = None
+    content_hash: str | None = None
 
     @field_validator("instance_path")
     @classmethod
@@ -195,6 +201,8 @@ class ProtocolResult(StrictModel):
     content_trust: Literal["untrusted_external_content"] = "untrusted_external_content"
     dedup_basis: str = "canonical URL or conservative document identity"
     truncated: bool = False
+    resource_id: str | None = None
+    evidence: list[dict[str, Any]] = Field(default_factory=list, max_length=20)
 
 
 class SearchEnvelope(StrictModel):
@@ -211,3 +219,155 @@ class SearchEnvelope(StrictModel):
     truncated: bool = False
     constraints: dict = Field(default_factory=dict)
     cost_estimate: dict = Field(default_factory=dict)
+
+
+# v2 retrieval contracts.  These models intentionally live next to the v1
+# contract so SDKs can import a single, vendor-neutral schema module.  Fields
+# are additive and do not change the v1 search response shape.
+class RetrievalProvenance(StrictModel):
+    source_type: Literal[
+        "web_fetch",
+        "document_extract",
+        "search_result",
+        "federated",
+        "unknown",
+    ] = "unknown"
+    provider: str | None = None
+    extraction_method: str = "unknown"
+    retrieved_at: str
+    content_hash: str | None = None
+    warnings: list[str] = Field(default_factory=list, max_length=20)
+
+
+class Evidence(StrictModel):
+    evidence_id: str
+    source_id: str
+    resource_id: str
+    url: str
+    canonical_url: str | None = None
+    title: str | None = None
+    content_type: str = "page_excerpt"
+    section: str | None = None
+    page: int | None = Field(default=None, ge=1)
+    line_start: int | None = Field(default=None, ge=1)
+    line_end: int | None = Field(default=None, ge=1)
+    quote: str | None = Field(default=None, max_length=10000)
+    published_at: str | None = None
+    retrieved_at: str
+    content_hash: str | None = None
+    provenance: RetrievalProvenance | None = None
+    warnings: list[str] = Field(default_factory=list, max_length=20)
+
+
+class ResourceLink(StrictModel):
+    href: str
+    text: str = ""
+    rel: list[str] = Field(default_factory=list, max_length=20)
+    is_external: bool = True
+
+
+class ResourceImage(StrictModel):
+    url: str
+    alt: str = ""
+    title: str | None = None
+    thumbnail_url: str | None = None
+    author: str | None = None
+    source_organization: str | None = None
+    license: str | None = None
+    width: int | None = Field(default=None, ge=0)
+    height: int | None = Field(default=None, ge=0)
+
+
+class ResourceVideo(StrictModel):
+    url: str
+    title: str | None = None
+    thumbnail_url: str | None = None
+    duration_seconds: float | None = Field(default=None, ge=0)
+    author: str | None = None
+    published_at: str | None = None
+    transcript_available: bool | None = None
+
+
+class ResourceEnvelope(StrictModel):
+    resource_id: str
+    resource_type: Literal["web", "image", "video", "document", "academic", "code", "structured"]
+    url: str
+    canonical_url: str | None = None
+    title: str = ""
+    content_type: str | None = None
+    status_code: int | None = Field(default=None, ge=100, le=599)
+    redirects: list[str] = Field(default_factory=list, max_length=10)
+    author: str | None = None
+    published_at: str | None = None
+    updated_at: str | None = None
+    fetched_at: str
+    content_hash: str | None = None
+    text: str = ""
+    text_truncated: bool = False
+    next_offset: int | None = Field(default=None, ge=0)
+    headings: list[str] = Field(default_factory=list, max_length=200)
+    links: list[ResourceLink] = Field(default_factory=list, max_length=500)
+    images: list[ResourceImage] = Field(default_factory=list, max_length=200)
+    videos: list[ResourceVideo] = Field(default_factory=list, max_length=100)
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    provenance: RetrievalProvenance
+    warnings: list[str] = Field(default_factory=list, max_length=30)
+
+
+class FetchRequest(StrictModel):
+    url: str = Field(min_length=1, max_length=4096)
+    context_id: str | None = Field(default=None, min_length=8, max_length=100, pattern=r"^ctx_[A-Za-z0-9_-]{4,96}$")
+    max_chars: int = Field(default=20000, ge=500, le=100000)
+    offset: int = Field(default=0, ge=0, le=10_000_000)
+    include_links: bool = True
+    include_images: bool = True
+    include_videos: bool = True
+    render: bool = False
+
+
+class NavigateRequest(StrictModel):
+    action: Literal["open", "find", "read", "links", "follow", "screenshot"]
+    resource_id: str | None = Field(default=None, min_length=8, max_length=100, pattern=r"^res_[A-Za-z0-9_-]{4,96}$")
+    url: str | None = Field(default=None, min_length=1, max_length=4096)
+    context_id: str | None = Field(default=None, min_length=8, max_length=100, pattern=r"^ctx_[A-Za-z0-9_-]{4,96}$")
+    query: str | None = Field(default=None, max_length=1000)
+    line_start: int | None = Field(default=None, ge=1)
+    line_end: int | None = Field(default=None, ge=1)
+    link_index: int | None = Field(default=None, ge=0, le=500)
+    max_chars: int = Field(default=12000, ge=200, le=100000)
+
+    @model_validator(mode="after")
+    def validate_target(self):
+        if not self.resource_id and not self.url:
+            raise ValueError("resource_id or url is required")
+        if self.line_start is not None and self.line_end is not None and self.line_end < self.line_start:
+            raise ValueError("line_end must be greater than or equal to line_start")
+        if self.action == "find" and not self.query:
+            raise ValueError("query is required for find")
+        if self.action == "follow" and self.link_index is None:
+            raise ValueError("link_index is required for follow")
+        return self
+
+
+class ContextRequest(StrictModel):
+    context_id: str | None = Field(default=None, min_length=8, max_length=100, pattern=r"^ctx_[A-Za-z0-9_-]{4,96}$")
+    ttl_seconds: int | None = Field(default=None, ge=30, le=86400)
+
+
+class RetrievalError(StrictModel):
+    code: str
+    message: str
+    retryable: bool = False
+    warnings: list[str] = Field(default_factory=list, max_length=20)
+
+
+class RetrievalResponse(StrictModel):
+    status: Literal["success", "partial_success", "failed"]
+    resource: ResourceEnvelope | None = None
+    evidence: list[Evidence] = Field(default_factory=list, max_length=100)
+    matches: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    links: list[ResourceLink] = Field(default_factory=list, max_length=500)
+    screenshot: str | None = None
+    context_id: str | None = None
+    warnings: list[str] = Field(default_factory=list, max_length=30)
+    error: RetrievalError | None = None
