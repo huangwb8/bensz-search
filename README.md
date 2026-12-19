@@ -70,6 +70,19 @@ curl --noproxy '*' http://127.0.0.1:8898/search \
 
 应用 key 可搜索及发现能力，不能访问后台或原生 LiteLLM key/config 管理路由。GET `/`、`/search` 引导至后台，搜索使用 POST。原生请求支持最多 10 项 query、1–20 个结果及 profile/constraints/fusion；具体参数、预算与鉴权见[协议规范](docs/smart-search-router/protocol/README.md)。
 
+### v2 Web Retrieval Gateway
+
+在不改变 v1 搜索响应的前提下，v2 提供模型无关的 URL 获取、网页导航、PDF 文本提取和证据标识：
+
+| 入口 | 用途 |
+|---|---|
+| `GET /bensz-search/v2/capabilities` | 动态发现 fetch、navigate、PDF 及可选多媒体模块 |
+| `POST /bensz-search/v2/fetch` | 直接获取 URL，返回正文、结构、链接、图片、哈希和证据 |
+| `POST /bensz-search/v2/navigate` | 对资源执行 `open`、`find`、`read`、`links`、`follow`；截图需可选浏览器 worker |
+| `POST /bensz-search/v2/contexts`、`DELETE /bensz-search/v2/contexts/{context_id}` | 可选、租户隔离的短期检索上下文；无状态调用不需要创建 context |
+
+所有外部内容均标记为不可信数据。默认执行 SSRF/DNS rebinding 防护、重定向/文件大小/超时限制；私有地址只有显式设置 `BENSZ_SEARCH_ALLOW_PRIVATE_URLS=true` 才可访问。PDF/OCR、浏览器渲染和图片/视频搜索属于可选或 provider-dependent 能力，不会伪造供应商字段。详见[Web Retrieval 架构审计](docs/smart-search-router/web-retrieval-gateway.md)。
+
 宿主负责模型工具闭环，服务负责鉴权、预算、实际搜索和结果归一化，provider 凭据保留在后台。Python/TypeScript 客户端支持五种模型消息族，已通过离线闭环；真实搜索与 MCP 单独验证，具体真实模型/渠道以兼容矩阵为准。
 
 - [中文接入](docs/smart-search-router/protocol/integration.zh-CN.md) / [English integration](docs/smart-search-router/protocol/integration.en.md)

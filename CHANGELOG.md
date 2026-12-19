@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增与 v1 搜索兼容的 `/bensz-search/v2` Web Retrieval Gateway：安全 URL 获取、HTML/PDF 提取、网页导航、证据片段标识及可选租户隔离检索上下文；能力发现明确区分已实现、可选和 provider-dependent 模块。
+- 搜索结果附加稳定 `resource_id`/`evidence` 溯源链接；Python 客户端及可选 MCP `web_*` 工具支持资源复用。默认 SSRF/DNS rebinding、重定向、文件大小、超时和外部内容不可信边界。
+- 管理员新增受保护的 `/admin/api/retrieval` 能力/安全边界查看接口；应用 key 的 `protocol` scope 可访问 v2，但不能访问后台管理。
+
 ### Changed
 
 - 参考 bensz-router 将账户入口移至侧栏左下角：首字母头像与用户名可进入账号设置，旁边提供退出登录；移除顶部账户展示与退出按钮。导航独立滚动，账户区固定在侧栏底部，手机展开侧栏同样可用。

@@ -70,6 +70,24 @@ Native responses retain `{"object":"search","results":[...]}`. Debug adds plans,
 
 Application keys can search and discover capabilities, but cannot access console or native LiteLLM key/config administration. GET `/` and `/search` redirect to the console; search uses POST. Native requests support up to 10 queries, 1–20 results, and profile/constraints/fusion. See the [protocol reference](docs/smart-search-router/protocol/README.md) for parameters, budgets and authentication.
 
+### v2 Web Retrieval Gateway
+
+The additive v2 surface provides model-neutral URL fetching, web navigation,
+PDF extraction and evidence identifiers without changing v1 search responses:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /bensz-search/v2/capabilities` | Discover fetch, navigation, PDF and optional media modules |
+| `POST /bensz-search/v2/fetch` | Fetch a URL and return extracted content, links, images, hashes and evidence |
+| `POST /bensz-search/v2/navigate` | `open`, `find`, `read`, `links` and `follow` a stored resource |
+| `POST /bensz-search/v2/contexts`, `DELETE /bensz-search/v2/contexts/{context_id}` | Optional tenant-isolated short-lived retrieval context |
+
+External content is always untrusted. SSRF/DNS-rebinding protection, redirect,
+size and timeout limits are enabled by default; private addresses require the
+explicit `BENSZ_SEARCH_ALLOW_PRIVATE_URLS=true` setting. Browser rendering,
+OCR and image/video search remain optional or provider-dependent capabilities.
+See the [Web Retrieval architecture audit](docs/smart-search-router/web-retrieval-gateway.md).
+
 The host manages model tool loops; the service manages authentication, budgets, retrieval and normalized results. Provider credentials stay in the console. Python/TypeScript clients support five model message families with offline tool-loop tests. Live search and MCP are verified separately; consult the matrix for specific live models/channels.
 
 - [中文接入](docs/smart-search-router/protocol/integration.zh-CN.md) / [English integration](docs/smart-search-router/protocol/integration.en.md)
