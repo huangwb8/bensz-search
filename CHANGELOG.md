@@ -1,18 +1,19 @@
 # Changelog
 
-## [Unreleased]
+## [1.1.0] - 2026-12-19
 
 ### Added
 
-- 新增与 v1 搜索兼容的 `/bensz-search/v2` Web Retrieval Gateway：安全 URL 获取、HTML/PDF 提取、网页导航、证据片段标识及可选租户隔离检索上下文；能力发现明确区分已实现、可选和 provider-dependent 模块。
+- 新增与 v1 搜索兼容的 `/bensz-search/v1/retrieval` Web Retrieval Gateway：安全 URL 获取、HTML/PDF 提取、网页导航、证据片段标识及可选租户隔离检索上下文；能力发现明确区分已实现、可选和 provider-dependent 模块。
 - 搜索结果附加稳定 `resource_id`/`evidence` 溯源链接；Python 客户端及可选 MCP `web_*` 工具支持资源复用。默认 SSRF/DNS rebinding、重定向、文件大小、超时和外部内容不可信边界。
-- 管理员新增受保护的 `/admin/api/retrieval` 能力/安全边界查看接口；应用 key 的 `protocol` scope 可访问 v2，但不能访问后台管理。
+- 管理员新增受保护的 `/admin/api/retrieval` 能力/安全边界查看接口；应用 key 的 `protocol` scope 可访问该 v1 检索接口，但不能访问后台管理。
 
 ### Changed
 
 - 参考 bensz-router 将账户入口移至侧栏左下角：首字母头像与用户名可进入账号设置，旁边提供退出登录；移除顶部账户展示与退出按钮。导航独立滚动，账户区固定在侧栏底部，手机展开侧栏同样可用。
 - 进一步将侧栏头像改为分组入口菜单，提供账号、个人安全、本人密钥、接入与帮助，以及仅管理员可见的系统、安全、用户和审计入口；补齐键盘、Escape、外部点击关闭和窄屏滚动。
 - 管理员新增独立安全设置页，系统设置按站点、外观与服务组织；个人账户资料和密码/登录会话分为账号设置与个人安全页面。复用现有设置、会话和治理接口，部署策略明确标注只读来源。
+- 按人类指定版本统一交付为 1.1.0，同步包元数据、锁文件、Compose、中英文 README、部署说明与产品更新说明；精简发布仅提供 Docker Hub amd64 的 `1.1.0` 和 `latest`，创建 GitHub Release，并仅升级服务器搜索服务。
 
 ## [1.0.9] - 2026-10-08
 

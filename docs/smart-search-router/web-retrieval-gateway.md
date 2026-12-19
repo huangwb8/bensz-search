@@ -14,7 +14,7 @@
 
 ## 增量架构
 
-`/bensz-search/v2` 是与 v1 并行的 retrieval gateway：
+`/bensz-search/v1/retrieval` 是 v1 下的 retrieval gateway：
 
 ```text
 Agent -> HTTP/MCP -> auth/team scope -> retrieval service
@@ -24,9 +24,9 @@ Agent -> HTTP/MCP -> auth/team scope -> retrieval service
                               |-> optional tenant context (TTL)
 ```
 
-`RetrievalService` 不依赖 LLM 或搜索供应商。搜索仍由 v1 provider registry 调度；搜索结果附加稳定 `resource_id`/`evidence` 链接，Agent 可主动调用 v2 获取原始页面。`retrieval_context.py` 是进程内有界实现，可在不改变协议的情况下替换为持久化存储。
+`RetrievalService` 不依赖 LLM 或搜索供应商。搜索仍由 v1 provider registry 调度；搜索结果附加稳定 `resource_id`/`evidence` 链接，Agent 可主动调用 v1 检索接口获取原始页面。`retrieval_context.py` 是进程内有界实现，可在不改变协议的情况下替换为持久化存储。
 
-管理员可通过受保护的 `GET /admin/api/retrieval` 查看模块验证状态、抓取边界和私网策略；该接口不返回任何 provider 凭据。应用 key 通过 `protocol` scope 访问 v2，不会获得后台管理权限。
+管理员可通过受保护的 `GET /admin/api/retrieval` 查看模块验证状态、抓取边界和私网策略；该接口不返回任何 provider 凭据。应用 key 通过 `protocol` scope 访问该 v1 检索接口，不会获得后台管理权限。
 
 ## 安全边界
 

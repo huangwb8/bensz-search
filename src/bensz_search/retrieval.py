@@ -339,7 +339,7 @@ class RetrievalService:
     async def _download(self, url: str) -> tuple[str, int, str, bytes, list[str]]:
         current = await self.policy.validate(url)
         redirects: list[str] = []
-        headers = {"User-Agent": os.getenv("BENSZ_SEARCH_FETCH_USER_AGENT", "bensz-search/2 retrieval")}
+        headers = {"User-Agent": os.getenv("BENSZ_SEARCH_FETCH_USER_AGENT", "bensz-search/1 retrieval")}
         timeout = httpx.Timeout(self.policy.timeout, connect=min(10, self.policy.timeout))
         try:
             async with httpx.AsyncClient(timeout=timeout, follow_redirects=False, headers=headers) as client:

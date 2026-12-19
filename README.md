@@ -7,7 +7,7 @@
 
 基于 LiteLLM 1.103.2 的独立扩展，不修改 upstream 源码。管理员连接搜索源、测试服务并管理用户；成员在个人工作台搜索并创建应用访问密钥。自动搜索按任务和约束选择服务，处理超时、fallback、去重和 weighted RRF 融合。外部 AI 可先发现能力，再提交逐引擎查询计划。
 
-当前发布 `v1.0.9`；官方镜像为 [`huangwb8/bensz-search:1.0.9`](https://hub.docker.com/r/huangwb8/bensz-search)，仅 `linux/amd64`，同时提供 `latest`。首次部署需要配置可用搜索源；商业服务需要自己的 API Key。
+当前发布 `v1.1.0`；官方镜像为 [`huangwb8/bensz-search:1.1.0`](https://hub.docker.com/r/huangwb8/bensz-search)，仅 `linux/amd64`，同时提供 `latest`。首次部署需要配置可用搜索源；商业服务需要自己的 API Key。
 
 ## 快速开始
 
@@ -31,6 +31,8 @@ curl --noproxy '*' http://127.0.0.1:8898/ready
 | 用户工作台 | `/app` | 可用来源和个人密钥概览、近 7/30 天各引擎个人用量与趋势、搜索、接入指南、账号设置 |
 
 管理员侧栏保留“管理员 / 用户”两个可折叠分组，组内菜单缩进并以浅色层级线提示；成员直接显示平级个人菜单。页面支持刷新与浏览器前进后退，左上角产品名下方显示运行版本，移动端保持可用。角色和密钥归属由服务端校验。
+
+**v1.1.0** 新增 Web Retrieval Gateway（`/bensz-search/v1/retrieval`）：安全 URL 获取、HTML/PDF 提取、网页导航与可选租户隔离上下文；搜索结果附加 `resource_id`/`evidence` 溯源链接。后台账户入口移至侧栏左下角分组菜单，管理员新增独立安全设置页。详见[Web Retrieval 架构审计](docs/smart-search-router/web-retrieval-gateway.md)。
 
 **v1.0.9** 加入页面资源缓存与分区加载、SQLite/用量写入线程卸载、搜索容量控制及密钥/用户分页，减少管理页面在搜索期间的同步等待；同时提供个人用量趋势和可持久化的系统设置。性能数字来自隔离实验，测试条件和结果见[性能实现与验证](docs/smart-search-router/performance-implementation.md)。
 
@@ -70,16 +72,16 @@ curl --noproxy '*' http://127.0.0.1:8898/search \
 
 应用 key 可搜索及发现能力，不能访问后台或原生 LiteLLM key/config 管理路由。GET `/`、`/search` 引导至后台，搜索使用 POST。原生请求支持最多 10 项 query、1–20 个结果及 profile/constraints/fusion；具体参数、预算与鉴权见[协议规范](docs/smart-search-router/protocol/README.md)。
 
-### v2 Web Retrieval Gateway
+### v1 Web Retrieval Gateway
 
-在不改变 v1 搜索响应的前提下，v2 提供模型无关的 URL 获取、网页导航、PDF 文本提取和证据标识：
+在不改变 v1 搜索响应的前提下，检索能力直接作为 v1 的升级部分提供：
 
 | 入口 | 用途 |
 |---|---|
-| `GET /bensz-search/v2/capabilities` | 动态发现 fetch、navigate、PDF 及可选多媒体模块 |
-| `POST /bensz-search/v2/fetch` | 直接获取 URL，返回正文、结构、链接、图片、哈希和证据 |
-| `POST /bensz-search/v2/navigate` | 对资源执行 `open`、`find`、`read`、`links`、`follow`；截图需可选浏览器 worker |
-| `POST /bensz-search/v2/contexts`、`DELETE /bensz-search/v2/contexts/{context_id}` | 可选、租户隔离的短期检索上下文；无状态调用不需要创建 context |
+| `GET /bensz-search/v1/retrieval/capabilities` | 动态发现 fetch、navigate、PDF 及可选多媒体模块 |
+| `POST /bensz-search/v1/retrieval/fetch` | 直接获取 URL，返回正文、结构、链接、图片、哈希和证据 |
+| `POST /bensz-search/v1/retrieval/navigate` | 对资源执行 `open`、`find`、`read`、`links`、`follow`；截图需可选浏览器 worker |
+| `POST /bensz-search/v1/retrieval/contexts`、`DELETE /bensz-search/v1/retrieval/contexts/{context_id}` | 可选、租户隔离的短期检索上下文；无状态调用不需要创建 context |
 
 所有外部内容均标记为不可信数据。默认执行 SSRF/DNS rebinding 防护、重定向/文件大小/超时限制；私有地址只有显式设置 `BENSZ_SEARCH_ALLOW_PRIVATE_URLS=true` 才可访问。PDF/OCR、浏览器渲染和图片/视频搜索属于可选或 provider-dependent 能力，不会伪造供应商字段。详见[Web Retrieval 架构审计](docs/smart-search-router/web-retrieval-gateway.md)。
 
@@ -99,13 +101,13 @@ docker compose -f docs/deploy/compose.yaml up -d --build --wait
 docker compose -f docs/deploy/compose.yaml ps
 ```
 
-1.0.5 起自动增量迁移数据库；回退旧镜像须同时恢复升级前的数据库快照。镜像与线上验收见 [v1.0.5 发布记录](docs/deploy/releases/v1.0.5.md)与 [v1.0.9 发布记录](docs/deploy/releases/v1.0.9.md)。
+1.0.5 起自动增量迁移数据库；回退旧镜像须同时恢复升级前的数据库快照。镜像与线上验收见 [v1.0.5 发布记录](docs/deploy/releases/v1.0.5.md)与 [v1.1.0 发布记录](docs/deploy/releases/v1.1.0.md)。
 
 服务器在 `/docker/bensz-search` 先备份旧镜像 ID、Compose、私有配置和 SQLite 数据库，再仅更新搜索服务：
 
 ```bash
-BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.0.9 docker compose -f docker-compose.yml pull search
-BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.0.9 docker compose -f docker-compose.yml up -d --no-deps --wait search
+BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.1.0 docker compose -f docker-compose.yml pull search
+BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.1.0 docker compose -f docker-compose.yml up -d --no-deps --wait search
 ```
 
 容器非 root，限制内存、并发、PID 和日志。当前单机单进程，未验收多实例状态共享。不要用 `down -v` 日常重启。HTTPS 部署启用 Secure Cookie，并只信任实际代理 IP 的转发头。备份、恢复和代理设置见[本地部署](docs/deploy/README.md)和[服务器部署](docs/deploy/server-deployment.md)。

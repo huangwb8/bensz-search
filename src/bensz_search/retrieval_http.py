@@ -1,6 +1,6 @@
-"""Authenticated v2 retrieval gateway.
+"""Authenticated v1 retrieval gateway.
 
-The v1 ``/search`` contract remains untouched.  v2 adds URL fetch, navigation,
+The existing ``/search`` contract remains compatible.  The v1 retrieval surface adds URL fetch, navigation,
 evidence and optional contexts with the same LiteLLM key/team authentication.
 """
 
@@ -18,7 +18,7 @@ from .protocol_models import ContextRequest, FetchRequest, NavigateRequest, Retr
 from .retrieval import RetrievalFailure, RetrievalService, media_capabilities, retrieval_error_response
 from .retrieval_context import ContextForbidden, ContextNotFound
 
-router = APIRouter(prefix="/bensz-search/v2", tags=["bensz-search retrieval v2"])
+router = APIRouter(prefix="/bensz-search/v1/retrieval", tags=["bensz-search retrieval v1"])
 
 
 def service(request: Request) -> RetrievalService:
@@ -49,7 +49,7 @@ def _context_path_ok(context_id: str) -> bool:
 @router.get("/capabilities")
 async def retrieval_capabilities(request: Request, user=Depends(user_api_key_auth)):
     return {
-        "protocol_version": "2.0",
+        "protocol_version": "1.0",
         "generated_at": datetime.now(UTC).isoformat(),
         "modules": media_capabilities(),
         "security": {

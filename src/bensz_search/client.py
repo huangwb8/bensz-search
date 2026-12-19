@@ -75,24 +75,24 @@ class SearchClient:
         }
 
     async def retrieval_capabilities(self):
-        response = await self._http.get("bensz-search/v2/capabilities")
+        response = await self._http.get("bensz-search/v1/retrieval/capabilities")
         response.raise_for_status()
         return response.json()
 
     async def create_context(self, *, ttl_seconds=None):
         payload = {"ttl_seconds": ttl_seconds} if ttl_seconds is not None else {}
-        response = await self._http.post("bensz-search/v2/contexts", json=payload)
+        response = await self._http.post("bensz-search/v1/retrieval/contexts", json=payload)
         response.raise_for_status()
         return response.json()
 
     async def delete_context(self, context_id):
-        response = await self._http.delete(f"bensz-search/v2/contexts/{context_id}")
+        response = await self._http.delete(f"bensz-search/v1/retrieval/contexts/{context_id}")
         response.raise_for_status()
         return response.json()
 
     async def fetch(self, request):
         data = FetchRequest.model_validate(request).model_dump(mode="json")
-        response = await self._http.post("bensz-search/v2/fetch", json=data)
+        response = await self._http.post("bensz-search/v1/retrieval/fetch", json=data)
         result = response.json()
         if response.is_error and result.get("status") != "failed":
             response.raise_for_status()
@@ -100,7 +100,7 @@ class SearchClient:
 
     async def navigate(self, request):
         data = NavigateRequest.model_validate(request).model_dump(mode="json")
-        response = await self._http.post("bensz-search/v2/navigate", json=data)
+        response = await self._http.post("bensz-search/v1/retrieval/navigate", json=data)
         result = response.json()
         if response.is_error and result.get("status") != "failed":
             response.raise_for_status()

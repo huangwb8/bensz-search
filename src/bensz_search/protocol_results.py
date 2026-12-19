@@ -77,7 +77,7 @@ def normalize_results(buckets, calls, registry, mode, count, snippet_limit):
         resource_id = "res_" + hashlib.sha256(identity.encode()).hexdigest()[:24]
         # Keep v1 responses deterministic across HTTP and MCP transports.  A
         # search provider's result timestamp is not a fetch timestamp; the
-        # latter is supplied by v2 /fetch resources.
+        # latter is supplied by v1 /retrieval/fetch resources.
         retrieved_at = "search_result"
         content_hash = "sha256:" + hashlib.sha256((row.title + "\n" + (row.snippet or "")).encode()).hexdigest()
         for source in sources:

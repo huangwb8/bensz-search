@@ -2,12 +2,12 @@
 
 ## 已交付
 
-- 新增 v2 Pydantic 资源、证据、上下文和结构化错误模型。
+- 新增 v1 检索所需的 Pydantic 资源、证据、上下文和结构化错误模型。
 - 新增安全 URL fetch：SSRF/DNS rebinding 防护、重定向/大小/超时边界、HTML 元数据/正文/链接/图片提取。
 - 新增 PDF 文本提取（可选 pypdf，最小镜像使用明确标注局限的 fallback）。
 - 新增 `open/find/read/links/follow/screenshot` 导航语义；截图在浏览器 worker 缺失时返回可诊断的 501。
 - 新增租户隔离 TTL 上下文和主动释放接口。
-- 新增 `/bensz-search/v2` HTTP API、Python 客户端方法和可选 MCP 细粒度工具。
+- 新增 `/bensz-search/v1/retrieval` HTTP API、Python 客户端方法和可选 MCP 细粒度工具。
 - v1 搜索结果增加稳定资源/证据链接，同时保持现有 v1 字段和 HTTP/MCP 结果一致性。
 
 ## 验证

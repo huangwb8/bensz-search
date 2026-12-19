@@ -7,7 +7,7 @@
 
 A standalone extension on LiteLLM 1.103.2 with no upstream source changes. Administrators configure and test providers and manage users; members search and create application keys in a personal workspace. Automatic search selects providers from task requirements and constraints, with timeouts, fallback, deduplication and weighted RRF fusion. External AI hosts can discover capabilities and submit individual engine queries.
 
-Current release: `v1.0.9`. The official image is [`huangwb8/bensz-search:1.0.9`](https://hub.docker.com/r/huangwb8/bensz-search), available for `linux/amd64` only, with a matching `latest` tag. Operators must configure usable providers; commercial services require their own API Key.
+Current release: `v1.1.0`. The official image is [`huangwb8/bensz-search:1.1.0`](https://hub.docker.com/r/huangwb8/bensz-search), available for `linux/amd64` only, with a matching `latest` tag. Operators must configure usable providers; commercial services require their own API Key.
 
 ## Quick start
 
@@ -31,6 +31,8 @@ The default SearXNG URL is `http://host.docker.internal:8080`; run a real instan
 | Personal workspace | `/app` | Available providers, personal keys, per-engine personal usage and trends for the last 7/30 days, search, integration and account settings |
 
 Administrators keep two collapsible navigation groups whose items are indented with a light hierarchy line; members see a flat personal menu without group headings. Pages support refresh and browser history, the brand area shows the running version, and mobile navigation remains available. The server enforces roles and key ownership.
+
+**v1.1.0** adds a Web Retrieval Gateway (`/bensz-search/v1/retrieval`): secure URL fetching, HTML/PDF extraction, web navigation and an optional tenant-isolated context, plus stable `resource_id`/`evidence` links on search results. The console moves the account entry into a grouped menu at the lower-left of the sidebar and adds a dedicated security settings page for administrators. See the [Web Retrieval architecture audit](docs/smart-search-router/web-retrieval-gateway.md).
 
 **v1.0.9** adds session resource caching and independent page sections, SQLite/usage persistence in bounded worker threads, search admission control and paginated key/user lists to reduce synchronous waits during searches. It also adds personal usage trends and persistent system settings. Performance figures come from isolated experiments; see [implementation and validation](docs/smart-search-router/performance-implementation.md) for conditions and results.
 
@@ -70,17 +72,17 @@ Native responses retain `{"object":"search","results":[...]}`. Debug adds plans,
 
 Application keys can search and discover capabilities, but cannot access console or native LiteLLM key/config administration. GET `/` and `/search` redirect to the console; search uses POST. Native requests support up to 10 queries, 1–20 results, and profile/constraints/fusion. See the [protocol reference](docs/smart-search-router/protocol/README.md) for parameters, budgets and authentication.
 
-### v2 Web Retrieval Gateway
+### v1 Web Retrieval Gateway
 
-The additive v2 surface provides model-neutral URL fetching, web navigation,
-PDF extraction and evidence identifiers without changing v1 search responses:
+Retrieval is part of the upgraded v1 surface. It provides model-neutral URL fetching,
+web navigation, PDF extraction and evidence identifiers:
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /bensz-search/v2/capabilities` | Discover fetch, navigation, PDF and optional media modules |
-| `POST /bensz-search/v2/fetch` | Fetch a URL and return extracted content, links, images, hashes and evidence |
-| `POST /bensz-search/v2/navigate` | `open`, `find`, `read`, `links` and `follow` a stored resource |
-| `POST /bensz-search/v2/contexts`, `DELETE /bensz-search/v2/contexts/{context_id}` | Optional tenant-isolated short-lived retrieval context |
+| `GET /bensz-search/v1/retrieval/capabilities` | Discover fetch, navigation, PDF and optional media modules |
+| `POST /bensz-search/v1/retrieval/fetch` | Fetch a URL and return extracted content, links, images, hashes and evidence |
+| `POST /bensz-search/v1/retrieval/navigate` | `open`, `find`, `read`, `links` and `follow` a stored resource |
+| `POST /bensz-search/v1/retrieval/contexts`, `DELETE /bensz-search/v1/retrieval/contexts/{context_id}` | Optional tenant-isolated short-lived retrieval context |
 
 External content is always untrusted. SSRF/DNS-rebinding protection, redirect,
 size and timeout limits are enabled by default; private addresses require the
@@ -104,13 +106,13 @@ docker compose -f docs/deploy/compose.yaml up -d --build --wait
 docker compose -f docs/deploy/compose.yaml ps
 ```
 
-Since 1.0.5 the service applies incremental database migrations automatically. Rolling back to an older image also requires restoring the pre-upgrade database snapshot. See the [v1.0.5 release verification](docs/deploy/releases/v1.0.5.md) and the [v1.0.9 release verification](docs/deploy/releases/v1.0.9.md).
+Since 1.0.5 the service applies incremental database migrations automatically. Rolling back to an older image also requires restoring the pre-upgrade database snapshot. See the [v1.0.5 release verification](docs/deploy/releases/v1.0.5.md) and the [v1.1.0 release verification](docs/deploy/releases/v1.1.0.md).
 
 For server upgrades, back up the previous image ID, Compose file, private settings and SQLite databases in `/docker/bensz-search`, then update only the search service:
 
 ```bash
-BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.0.9 docker compose -f docker-compose.yml pull search
-BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.0.9 docker compose -f docker-compose.yml up -d --no-deps --wait search
+BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.1.0 docker compose -f docker-compose.yml pull search
+BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.1.0 docker compose -f docker-compose.yml up -d --no-deps --wait search
 ```
 
 Containers run as non-root with memory, concurrency, PID and log limits. Deployment is currently a single process on one host; shared multi-instance state is unverified. Do not use `down -v` for routine restarts. HTTPS hosting requires Secure Cookie settings and forwarded-header trust restricted to actual proxy IPs. See [local deployment](docs/deploy/README.md) and [server deployment](docs/deploy/server-deployment.md) for backups, recovery and proxy settings.

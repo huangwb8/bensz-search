@@ -50,13 +50,13 @@ export class SearchClient {
     return result;
   }
   async retrievalCapabilities(signal?: AbortSignal): Promise<Json> {
-    return this.request('bensz-search/v2/capabilities', undefined, signal);
+    return this.request('bensz-search/v1/retrieval/capabilities', undefined, signal);
   }
   async createContext(ttlSeconds?: number, signal?: AbortSignal): Promise<Json> {
-    return this.request('bensz-search/v2/contexts', ttlSeconds == null ? {} : { ttl_seconds: ttlSeconds }, signal);
+    return this.request('bensz-search/v1/retrieval/contexts', ttlSeconds == null ? {} : { ttl_seconds: ttlSeconds }, signal);
   }
   async deleteContext(contextId: string, signal?: AbortSignal): Promise<Json> {
-    const response = await this.fetcher(new URL(`bensz-search/v2/contexts/${encodeURIComponent(contextId)}`, this.url.replace(/\/$/, '') + '/'), {
+    const response = await this.fetcher(new URL(`bensz-search/v1/retrieval/contexts/${encodeURIComponent(contextId)}`, this.url.replace(/\/$/, '') + '/'), {
       method: 'DELETE', headers: { Authorization: `Bearer ${this.key}` },
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(this.timeoutMs)]) : AbortSignal.timeout(this.timeoutMs)
     });
@@ -65,10 +65,10 @@ export class SearchClient {
     return result;
   }
   async fetchUrl(data: Json, signal?: AbortSignal): Promise<Json> {
-    return this.request('bensz-search/v2/fetch', data, signal);
+    return this.request('bensz-search/v1/retrieval/fetch', data, signal);
   }
   async navigate(data: Json, signal?: AbortSignal): Promise<Json> {
-    return this.request('bensz-search/v2/navigate', data, signal);
+    return this.request('bensz-search/v1/retrieval/navigate', data, signal);
   }
   async legacyAuto(query: string, maxResults = 10, signal?: AbortSignal): Promise<Json> {
     return { integration_mode: 'legacy_auto', legacy_response: await this.request('search', { query, max_results: maxResults }, signal),

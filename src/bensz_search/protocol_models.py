@@ -221,7 +221,7 @@ class SearchEnvelope(StrictModel):
     cost_estimate: dict = Field(default_factory=dict)
 
 
-# v2 retrieval contracts.  These models intentionally live next to the v1
+# v1 retrieval contracts.  These models intentionally live next to the v1
 # contract so SDKs can import a single, vendor-neutral schema module.  Fields
 # are additive and do not change the v1 search response shape.
 class RetrievalProvenance(StrictModel):
