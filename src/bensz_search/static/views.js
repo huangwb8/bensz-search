@@ -21,19 +21,19 @@ export function head(state, actions = html``) {
 export function loginView() {
   return html`<div class="login-layout"><header class="login-header"><div class="login-nav"><a class="brand" href="/" aria-label="${t("copy.b32942325e")}">${brand()}</a>
     <nav class="login-nav-links" aria-label="${t("copy.7ed35d05a8")}"><a href="#search-capabilities">${t("copy.b4f6e30d0a")}</a><a href="/api/docs" target="_blank" rel="noopener noreferrer">${t("copy.0c21997c24")}</a><a href="#login-form">${t("copy.b62e6e9a26")}</a></nav></div></header>
-    <main class="login-content" id="main" tabindex="-1"><section class="login-intro" aria-labelledby="home-title"><p class="eyebrow">SEARCH INFRASTRUCTURE, SIMPLIFIED</p>
+    <main class="login-content" id="main" tabindex="-1"><section class="login-intro" aria-labelledby="home-title">
     <h1 id="home-title">${t("copy.ad3ae03b71")}<br><span>${t("copy.16531fe4fa")}</span></h1><p class="lead">${t("copy.0b8329716e")}<br>${t("copy.1bb1b3169d")}</p>
     <a class="home-action" href="#login-form">${t("copy.eb625f2142")}</a>
     <div class="search-flow" aria-label="${t("copy.9e9791de22")}"><span>${t("copy.531e8593b5")}</span><span aria-hidden="true">→</span><span>${t("copy.5ce6704c0c")}</span><span aria-hidden="true">→</span><span>${t("copy.d77d6bac20")}</span></div>
     <p class="flow-caption">${t("copy.d908b26348")}</p></section><section class="login-main" aria-labelledby="login-title">
     <form id="login-form" class="login-form" data-testid="login-form">
-      <p class="eyebrow">YOUR SEARCH WORKSPACE</p><h2 id="login-title">${t("copy.e64e5ddd50")}</h2><p class="intro">${site.site_subtitle}</p>
+      <h2 id="login-title">${t("copy.e64e5ddd50")}</h2><p class="intro">${site.site_subtitle}</p>
     ${formError()}${field('username', t("account.username"), '', { required: true, maxlength: 64, autocomplete: 'username' })}
     ${field('password', t("account.password"), '', { type: 'password', required: true, autocomplete: 'current-password' })}<button class="btn primary" type="submit">${t("copy.e129ac5387")}</button>
     <p class="login-footer">${t("copy.8f7937fed7")}<br>${t("copy.c8fd10f00b")}</p></form><p class="login-help">${t("copy.80276ff350")}</p></section></main>
     <section class="home-capabilities" id="search-capabilities" aria-label="${t("copy.b4f6e30d0a")}">${[
-      ['01 / CONNECT', t("copy.85dd9795a4"), t("copy.a9b11cae7a")], ['02 / SEARCH', t("copy.840154c82f"), t("copy.f016875267")],
-      ['03 / INTEGRATE', t("copy.b3f3b88611"), t("copy.5607c134be")],
+      ['01', t("copy.85dd9795a4"), t("copy.a9b11cae7a")], ['02', t("copy.840154c82f"), t("copy.f016875267")],
+      ['03', t("copy.b3f3b88611"), t("copy.5607c134be")],
     ].map(([number, title, description]) => html`<div class="capability"><span class="capability-number">${number}</span><h2>${title}</h2><p>${description}</p></div>`)}</section>
     <footer class="home-footer"><span>${t("copy.fecec8e8ae")}</span><span>${t("copy.3c0b24a180")}</span></footer></div>`;
 }

@@ -406,6 +406,8 @@ const zh = {
   "copy.ca3b6aa3ff": "可用，请先阅读版本说明。",
   "copy.f937a797fc": "字母、数字、短横线或下划线；不能使用 auto。",
   "copy.7899b9e18c": "服务类型",
+  "copy.9c2a9d8db2": "官方网站",
+  "copy.4f52d4a6c1": "打开官方网站 ↗",
   "copy.34218e4108": "API 服务地址",
   "copy.6e95d2e34d": "（已配置）",
   "copy.2326dd3ab5": "留空保留原密钥",
@@ -612,6 +614,7 @@ const en = {
   'key.deleteConfirm': 'Confirm key deletion', 'key.deleted': 'Access key deleted',
   'common.cancel': 'Cancel', 'common.close': 'Close', 'provider.save': 'Save configuration',
   'provider.saveTest': 'Save and test', 'account.username': 'Username', 'account.password': 'Password', 'search.run': 'Search',
+  'copy.9c2a9d8db2': 'Official website', 'copy.4f52d4a6c1': 'Open official website ↗',
 };
 const dictionaries = { 'zh-CN': zh, en };
 let locale = 'zh-CN';

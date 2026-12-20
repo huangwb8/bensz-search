@@ -7,7 +7,7 @@
 
 基于 LiteLLM 1.103.2 的独立扩展，不修改 upstream 源码。管理员连接搜索源、测试服务并管理用户；成员在个人工作台搜索并创建应用访问密钥。自动搜索按任务和约束选择服务，处理超时、fallback、去重和 weighted RRF 融合。外部 AI 可先发现能力，再提交逐引擎查询计划。
 
-当前发布 `v1.1.0`；官方镜像为 [`huangwb8/bensz-search:1.1.0`](https://hub.docker.com/r/huangwb8/bensz-search)，仅 `linux/amd64`，同时提供 `latest`。首次部署需要配置可用搜索源；商业服务需要自己的 API Key。
+当前发布 `v1.1.1`；官方镜像为 [`huangwb8/bensz-search:1.1.1`](https://hub.docker.com/r/huangwb8/bensz-search)，仅 `linux/amd64`，同时提供 `latest`。首次部署需要配置可用搜索源；商业服务需要自己的 API Key。
 
 ## 快速开始
 
@@ -31,6 +31,8 @@ curl --noproxy '*' http://127.0.0.1:8898/ready
 | 用户工作台 | `/app` | 可用来源和个人密钥概览、近 7/30 天各引擎个人用量与趋势、搜索、接入指南、账号设置 |
 
 管理员侧栏保留“管理员 / 用户”两个可折叠分组，组内菜单缩进并以浅色层级线提示；成员直接显示平级个人菜单。页面支持刷新与浏览器前进后退，左上角产品名下方显示运行版本，移动端保持可用。角色和密钥归属由服务端校验。
+
+**v1.1.1** 统一登录页与控制台的视觉语言：移除默认中文界面的装饰性英文、简化能力编号、统一登录表单圆角，并收紧概览统计卡片的信息层级与移动端数值排版；搜索服务编辑抽屉新增 provider 官方网站链接，可直接前往供应商控制台处理额度、密钥或账户配置。
 
 **v1.1.0** 新增 Web Retrieval Gateway（`/bensz-search/v1/retrieval`）：安全 URL 获取、HTML/PDF 提取、网页导航与可选租户隔离上下文；搜索结果附加 `resource_id`/`evidence` 溯源链接。后台账户入口移至侧栏左下角分组菜单，管理员新增独立安全设置页。详见[Web Retrieval 架构审计](docs/smart-search-router/web-retrieval-gateway.md)。
 
@@ -101,13 +103,13 @@ docker compose -f docs/deploy/compose.yaml up -d --build --wait
 docker compose -f docs/deploy/compose.yaml ps
 ```
 
-1.0.5 起自动增量迁移数据库；回退旧镜像须同时恢复升级前的数据库快照。镜像与线上验收见 [v1.0.5 发布记录](docs/deploy/releases/v1.0.5.md)与 [v1.1.0 发布记录](docs/deploy/releases/v1.1.0.md)。
+1.0.5 起自动增量迁移数据库；回退旧镜像须同时恢复升级前的数据库快照。镜像与线上验收见 [v1.0.5 发布记录](docs/deploy/releases/v1.0.5.md)、[v1.1.0 发布记录](docs/deploy/releases/v1.1.0.md)与 [v1.1.1 发布记录](docs/deploy/releases/v1.1.1.md)。
 
 服务器在 `/docker/bensz-search` 先备份旧镜像 ID、Compose、私有配置和 SQLite 数据库，再仅更新搜索服务：
 
 ```bash
-BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.1.0 docker compose -f docker-compose.yml pull search
-BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.1.0 docker compose -f docker-compose.yml up -d --no-deps --wait search
+BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.1.1 docker compose -f docker-compose.yml pull search
+BENSZ_SEARCH_IMAGE=huangwb8/bensz-search:1.1.1 docker compose -f docker-compose.yml up -d --no-deps --wait search
 ```
 
 容器非 root，限制内存、并发、PID 和日志。当前单机单进程，未验收多实例状态共享。不要用 `down -v` 日常重启。HTTPS 部署启用 Secure Cookie，并只信任实际代理 IP 的转发头。备份、恢复和代理设置见[本地部署](docs/deploy/README.md)和[服务器部署](docs/deploy/server-deployment.md)。

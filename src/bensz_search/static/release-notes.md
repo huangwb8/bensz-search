@@ -1,13 +1,10 @@
-# bensz-search 1.1.0
+# bensz-search 1.1.1
 
 ## 本次更新
 
-- 新增 Web Retrieval Gateway（`/bensz-search/v1/retrieval`）：安全 URL 获取、HTML/PDF 文本提取、`open/find/read/links/follow` 网页导航、证据片段标识及可选租户隔离检索上下文。
-- 搜索结果附加稳定 `resource_id`/`evidence` 溯源链接；Python/TypeScript 客户端及可选 MCP `web_*` 工具支持资源复用。
-- 默认执行 SSRF/DNS rebinding 防护与重定向、文件大小、超时限制；私有地址需显式开启。管理员可在后台查看检索能力与安全边界。
-- 账户入口移至侧栏左下角，头像升级为分组菜单（账号、个人安全、本人密钥、接入与帮助；管理员另有系统、安全、用户、审计入口）。
-- 管理员新增独立安全设置页，系统设置按站点、外观与服务组织；个人资料与密码/登录会话分为账号设置与个人安全页面。
-- 官方镜像仅提供 Docker Hub linux/amd64 的 1.1.0 和 latest。
+- 搜索服务编辑抽屉新增当前 provider 的官方网站链接，可直接打开供应商控制台处理额度、密钥或账户配置。
+- 统一登录页与控制台的视觉语言：移除默认中文界面中的装饰性英文、简化能力编号、统一登录表单圆角，收紧概览统计卡片的信息层级与移动端数值排版。
+- 官方镜像仅提供 Docker Hub `linux/amd64` 的 `1.1.1` 和 `latest`。
 
 ## 使用说明
 

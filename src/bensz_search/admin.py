@@ -37,31 +37,42 @@ CATALOG = [
         "label": "OpenAI Web Search",
         "requires_api_key": True,
         "default_api_base": "https://api.openai.com/v1",
+        "website_url": "https://platform.openai.com/settings/organization/billing/overview",
     },
     {
         "provider": "exa_ai",
         "label": "Exa",
         "requires_api_key": True,
         "default_api_base": "https://api.exa.ai",
+        "website_url": "https://dashboard.exa.ai/",
     },
-    {"provider": "brave", "label": "Brave", "requires_api_key": True, "default_api_base": ""},
+    {
+        "provider": "brave",
+        "label": "Brave",
+        "requires_api_key": True,
+        "default_api_base": "",
+        "website_url": "https://api.search.brave.com/app/keys",
+    },
     {
         "provider": "tavily",
         "label": "Tavily",
         "requires_api_key": True,
         "default_api_base": "https://api.tavily.com",
+        "website_url": "https://app.tavily.com/",
     },
     {
         "provider": "serper",
         "label": "Serper",
         "requires_api_key": True,
         "default_api_base": "https://google.serper.dev",
+        "website_url": "https://serper.dev/dashboard",
     },
     {
         "provider": "perplexity",
         "label": "Perplexity",
         "requires_api_key": True,
         "default_api_base": "https://api.perplexity.ai",
+        "website_url": "https://www.perplexity.ai/api-platform",
     },
     {
         "provider": "searxng",
@@ -69,8 +80,15 @@ CATALOG = [
         "requires_api_key": False,
         "default_api_base": "",
         "default_engines": list(DEFAULT_ENGINES),
+        "website_url": "https://docs.searxng.org/",
     },
-    {"provider": "bensz_search", "label": "bensz-search", "requires_api_key": True, "default_api_base": ""},
+    {
+        "provider": "bensz_search",
+        "label": "bensz-search",
+        "requires_api_key": True,
+        "default_api_base": "",
+        "website_url": "https://github.com/huangwb8/bensz-search",
+    },
 ]
 
 

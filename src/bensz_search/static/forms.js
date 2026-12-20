@@ -6,6 +6,7 @@ export function providerForm(state, provider) {
     ${editing ? html`<div class="actions provider-utilities">${button(t('provider.copyLink'), 'provider-share', provider.name)}</div>` : ''}<div class="form-row">
     ${field('name', t("copy.5df7bfb4b7"), provider?.name || '', { id: 'provider-name', required: true, disabled: editing, maxlength: 64, pattern: '[a-zA-Z0-9_-]+', hint: t("copy.f937a797fc") })}
     ${field('provider', t("copy.7899b9e18c"), provider?.provider || state.catalog[0]?.provider, { id: 'provider-type', required: true, choices: state.catalog.map(p => [p.provider, p.label || p.provider]) })}</div>
+    <div id="provider-official-site" class="provider-official-site"></div>
     ${field('api_base', t("copy.34218e4108"), provider?.api_base || '', { id: 'provider-base', type: 'url', maxlength: 2048 })}
     ${field('api_key', `API Key${provider?.has_api_key ? t("copy.6e95d2e34d") : ''}`, '', { id: 'provider-key', type: 'password', maxlength: 4096, placeholder: editing ? t("copy.2326dd3ab5") : t("copy.4042186ae3") })}
     <div id="searxng-options">${field('engines', t("copy.2179355f08"), (provider?.engines || []).join(', '), { id: 'provider-engines', hint: t("copy.0273bae09f") })}
@@ -27,6 +28,21 @@ export function updateProviderFields(state, editing = false, change = false) {
   if (!form) return;
   const type = form.elements.provider.value;
   const item = state.catalog.find(p => p.provider === type) || {};
+  const officialSite = document.getElementById('provider-official-site');
+  if (officialSite) {
+    officialSite.hidden = !item.website_url;
+    officialSite.replaceChildren();
+    if (item.website_url) {
+      const label = document.createElement('span');
+      label.textContent = `${t("copy.9c2a9d8db2")}：`;
+      const link = document.createElement('a');
+      link.href = item.website_url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = t("copy.4f52d4a6c1");
+      officialSite.append(label, link);
+    }
+  }
   const federated = type === 'bensz_search';
   const base = form.elements.api_base;
   base.placeholder = item.default_api_base || 'https://your-search-service';

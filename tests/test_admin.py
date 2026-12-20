@@ -226,6 +226,14 @@ def test_provider_crud_and_live_runtime(console):
     assert console.get("/admin/api/session").status_code == 200
 
 
+def test_provider_catalog_exposes_official_websites(console):
+    login(console)
+    catalog = console.get("/admin/api/providers").json()["catalog"]
+    websites = {item["provider"]: item.get("website_url") for item in catalog}
+    assert websites["serper"] == "https://serper.dev/dashboard"
+    assert all(url and url.startswith("https://") for url in websites.values())
+
+
 @pytest.mark.parametrize("console", [None, ""], indirect=True)
 def test_searxng_default_engines_and_explicit_instance_defaults(console):
     headers = login(console)

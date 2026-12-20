@@ -78,9 +78,20 @@ def fixtures():
             "label": "SearXNG",
             "requires_api_key": False,
             "default_engines": ["bing", "duckduckgo"],
+            "website_url": "https://docs.searxng.org/",
         },
-        {"provider": "openai", "label": "OpenAI Web Search", "requires_api_key": True},
-        {"provider": "bensz_search", "label": "bensz-search", "requires_api_key": True},
+        {
+            "provider": "openai",
+            "label": "OpenAI Web Search",
+            "requires_api_key": True,
+            "website_url": "https://platform.openai.com/settings/organization/billing/overview",
+        },
+        {
+            "provider": "bensz_search",
+            "label": "bensz-search",
+            "requires_api_key": True,
+            "website_url": "https://github.com/huangwb8/bensz-search",
+        },
     ]
     event = {
         "request_id": "req-synthetic-0001",
@@ -453,11 +464,19 @@ def run(args):
                 "node => node === document.activeElement"
             )
             menu = open_account()
-            page.locator(".sidebar-header").click(position={"x": 5, "y": 5})
+            if width <= 720:
+                overlay = page.locator(".nav-backdrop")
+                box = overlay.bounding_box()
+                overlay.click(position={"x": box["width"] - 30, "y": box["height"] // 2})
+                assert not page.evaluate("document.querySelector('.sidebar').classList.contains('nav-open')")
+                page.locator('[data-action="menu"]').click()
+            else:
+                page.locator(".page-head").click(position={"x": 10, "y": 10})
             assert menu.is_hidden()
             trigger = page.locator('[data-testid="account-settings"]')
             trigger.focus()
             page.keyboard.press("Enter")
+            menu.wait_for(state="visible")
             assert menu.is_visible()
             page.keyboard.press("Escape")
             if width <= 720:
@@ -554,6 +573,7 @@ def run(args):
             navigate("admin", "providers")
             page.locator('[data-action="provider-add"]').click()
             page.select_option("#provider-type", "bensz_search")
+            assert page.locator("#provider-official-site a").get_attribute("href") == "https://github.com/huangwb8/bensz-search"
             assert page.locator("#provider-base").get_attribute("required") is not None
             assert page.locator("#searxng-options").is_hidden()
             assert page.locator("#provider-timeout").input_value() == "15000"
@@ -706,7 +726,9 @@ def run(args):
             assert page.locator('[data-action="nav-group"]').count() == 0
             assert page.locator("#nav-admin").count() == 0
             assert page.locator("nav#nav-user a").count() == 7
-            nav_x = page.locator("#navigation").bounding_box()["x"]
+            nav_x = page.locator("#navigation").evaluate(
+                "node => node.getBoundingClientRect().x + parseFloat(getComputedStyle(node).paddingLeft)"
+            )
             link_x = page.locator("#nav-user a").first.bounding_box()["x"]
             assert abs(link_x - nav_x) < 1, (name, nav_x, link_x)
             assert page.locator('[data-testid="nav-user-overview"]').get_attribute("aria-current") == "page"
